@@ -3,6 +3,7 @@ import { BookOpen, Bookmark, Settings } from "lucide-react";
 import { useState } from "react";
 
 import { SettingsDialog } from "@/components/SettingsDialog";
+import { useLastRead } from "@/lib/settings";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const lastRead = useLastRead();
 
   return (
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-6">
@@ -65,9 +67,21 @@ function Home() {
           </Link>
         </div>
 
+        {lastRead && (
+          <Link
+            to="/quran/$surah"
+            params={{ surah: String(lastRead) }}
+            className="mt-4 inline-flex rounded-full border border-border px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent"
+          >
+            Continue reading Surah {lastRead}
+          </Link>
+        )}
+
         <div className="mt-5 flex h-[440px] flex-col items-center justify-center rounded-2xl bg-[image:var(--gradient-hero)]">
           <p className="font-arabic text-6xl text-foreground">اقرأ</p>
-          <p className="mt-2 text-xs text-foreground/70">&quot;Read in the name of your Lord&quot;</p>
+          <p className="mt-2 text-xs text-foreground/70">
+            &quot;Read in the name of your Lord&quot;
+          </p>
         </div>
       </section>
 
@@ -80,7 +94,11 @@ function Home() {
             Browse the complete list of 114 surahs, including verse counts and translations.
           </p>
         </Link>
-        <Link to="/quran" search={{ bookmarks: true }} className="rounded-2xl border border-border bg-card p-4">
+        <Link
+          to="/quran"
+          search={{ bookmarks: true }}
+          className="rounded-2xl border border-border bg-card p-4"
+        >
           <h2 className="flex items-center gap-2 text-sm font-bold">
             <Bookmark className="h-4 w-4 text-gold" /> Bookmarks
           </h2>

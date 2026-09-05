@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Bookmark, Pencil, Play, Square, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { SketchOverlay } from "@/components/SketchOverlay";
 import { ARABIC_FONTS, ayahAudioUrl, fetchSurahEditions } from "@/lib/quran";
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/quran/$surah")({
   component: SurahView,
 });
 
-type Translation = "none" | "english" | "secondary";
+type Translation = "none" | "transliteration" | "english" | "secondary";
 
 function SurahView() {
   const { surah } = Route.useParams();
@@ -41,21 +41,25 @@ function SurahView() {
   const [playing, setPlaying] = useState<number | null>(null);
   const [queueRunning, setQueueRunning] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const editionIds = Array.from(
+    new Set(["quran-uthmani", "en.transliteration", "en.sahih", settings.secondaryEdition]),
+  );
 
   useEffect(() => {
     if (number >= 1 && number <= 114) setLastRead(number);
   }, [number]);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["surah", number, settings.secondaryEdition],
-    queryFn: () =>
-      fetchSurahEditions(number, ["quran-uthmani", "en.sahih", settings.secondaryEdition]),
+    queryKey: ["surah", number, editionIds],
+    queryFn: () => fetchSurahEditions(number, editionIds),
     enabled: number >= 1 && number <= 114,
   });
 
   const arabic = data?.[0];
-  const english = useMemo(() => data?.find((d, i) => i > 0 && d.ayahs), [data]);
-  const secondary = data?.[2] ?? data?.[1];
+  const transliteration = data?.[1];
+  const english = data?.[2];
+  const secondaryIndex = editionIds.indexOf(settings.secondaryEdition);
+  const secondary = (secondaryIndex >= 0 ? data?.[secondaryIndex] : undefined) ?? english;
 
   const font = ARABIC_FONTS.find((f) => f.id === settings.arabicFont) ?? ARABIC_FONTS[0];
 
@@ -103,7 +107,14 @@ function SurahView() {
     );
   }
 
-  const translated = translation === "english" ? english : translation === "secondary" ? secondary : null;
+  const translated =
+    translation === "transliteration"
+      ? transliteration
+      : translation === "english"
+        ? english
+        : translation === "secondary"
+          ? secondary
+          : null;
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20 pt-5">
@@ -152,7 +163,9 @@ function SurahView() {
       </button>
 
       <section className="mt-4 rounded-2xl border border-border bg-card p-4">
-        <p className="text-[11px] font-semibold tracking-widest text-muted-foreground">VIEW MODE:</p>
+        <p className="text-[11px] font-semibold tracking-widest text-muted-foreground">
+          VIEW MODE:
+        </p>
         <div className="mt-2 flex gap-2">
           <Pill active={view === "normal"} onClick={() => setView("normal")}>
             Normal View
@@ -171,10 +184,19 @@ function SurahView() {
               <Pill active={translation === "none"} onClick={() => setTranslation("none")}>
                 None
               </Pill>
+              <Pill
+                active={translation === "transliteration"}
+                onClick={() => setTranslation("transliteration")}
+              >
+                Transliteration
+              </Pill>
               <Pill active={translation === "english"} onClick={() => setTranslation("english")}>
                 English
               </Pill>
-              <Pill active={translation === "secondary"} onClick={() => setTranslation("secondary")}>
+              <Pill
+                active={translation === "secondary"}
+                onClick={() => setTranslation("secondary")}
+              >
                 {settings.secondaryLabel}
               </Pill>
             </div>
@@ -224,8 +246,12 @@ function SurahView() {
 
               {translated && (
                 <p
-                  dir={translated.ayahs[0] && isRtl(settings.secondaryEdition) && translation === "secondary" ? "rtl" : "ltr"}
-                  className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-verse-translation"
+                  dir={
+                    translation === "secondary" && isRtl(settings.secondaryEdition) ? "rtl" : "ltr"
+                  }
+                  className={`mt-3 border-t border-border pt-3 text-sm leading-relaxed text-verse-translation ${
+                    translation === "transliteration" ? "italic" : ""
+                  }`}
                 >
                   {translated.ayahs[ayah.numberInSurah - 1]?.text}
                 </p>
@@ -253,7 +279,10 @@ function SurahView() {
 
       {arabic && view === "page" && (
         <div className="mt-4 rounded-2xl border border-gold bg-page px-6 py-6">
-          <p className="font-arabic text-center text-2xl text-page-foreground" style={{ fontFamily: font.css }}>
+          <p
+            className="font-arabic text-center text-2xl text-page-foreground"
+            style={{ fontFamily: font.css }}
+          >
             {arabic.name}
           </p>
           <p className="mt-1 text-center text-sm text-page-foreground">

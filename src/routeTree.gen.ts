@@ -10,18 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as HadithRouteImport } from './routes/hadith'
 import { Route as QuranIndexRouteImport } from './routes/quran.index'
 import { Route as QuranSurahRouteImport } from './routes/quran.$surah'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HadithRoute = HadithRouteImport.update({
-  id: '/hadith',
-  path: '/hadith',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuranIndexRoute = QuranIndexRouteImport.update({
@@ -37,34 +31,30 @@ const QuranSurahRoute = QuranSurahRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/hadith': typeof HadithRoute
   '/quran/$surah': typeof QuranSurahRoute
   '/quran/': typeof QuranIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/hadith': typeof HadithRoute
   '/quran/$surah': typeof QuranSurahRoute
   '/quran': typeof QuranIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/hadith': typeof HadithRoute
   '/quran/$surah': typeof QuranSurahRoute
   '/quran/': typeof QuranIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/hadith' | '/quran/$surah' | '/quran/'
+  fullPaths: '/' | '/quran/$surah' | '/quran/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/hadith' | '/quran/$surah' | '/quran'
-  id: '__root__' | '/' | '/hadith' | '/quran/$surah' | '/quran/'
+  to: '/' | '/quran/$surah' | '/quran'
+  id: '__root__' | '/' | '/quran/$surah' | '/quran/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  HadithRoute: typeof HadithRoute
   QuranSurahRoute: typeof QuranSurahRoute
   QuranIndexRoute: typeof QuranIndexRoute
 }
@@ -76,13 +66,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hadith': {
-      id: '/hadith'
-      path: '/hadith'
-      fullPath: '/hadith'
-      preLoaderRoute: typeof HadithRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quran/': {
@@ -104,7 +87,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  HadithRoute: HadithRoute,
   QuranSurahRoute: QuranSurahRoute,
   QuranIndexRoute: QuranIndexRoute,
 }

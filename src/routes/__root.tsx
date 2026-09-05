@@ -14,7 +14,6 @@ import { SettingsProvider } from "@/lib/settings";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -84,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Free and open-source Quran and Hadith reader with Arabic text, translations and audio recitation.",
+          "Free and open-source Quran reader with Arabic text, transliteration, translations and audio recitation.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -136,4 +135,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
