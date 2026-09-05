@@ -6,7 +6,7 @@ const COLORS = ["#2563eb", "#ef4444", "#111111"];
 export function SketchOverlay({ onClose }: { onClose: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawing = useRef(false);
-  const [color, setColor] = useState(COLORS[0]);
+  const [color, setColor] = useState<string>(COLORS[0]!);
 
   useEffect(() => {
     const resize = () => {

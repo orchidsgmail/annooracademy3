@@ -44,11 +44,11 @@ export const Route = createFileRoute("/hadith")({
 });
 
 function HadithPage() {
-  const [edition, setEdition] = useState(COLLECTIONS[0].id);
+  const [edition, setEdition] = useState(COLLECTIONS[0]!.id);
   const [section, setSection] = useState(1);
   const [query, setQuery] = useState("");
 
-  const collection = COLLECTIONS.find((c) => c.id === edition)!;
+  const collection = COLLECTIONS.find((c) => c.id === edition) ?? COLLECTIONS[0]!;
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["hadith", edition, section],
